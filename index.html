@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hemn Ali | Cyber Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --c1:#00f7ff;
+  --c2:#ff00cc;
+  --c3:#7b2fff;
+  --c4:#ff6b00;
+  --bg:#020510;
+  --card:rgba(8,16,40,0.85);
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+body{
+  min-height:100vh;
+  background:var(--bg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Rajdhani',sans-serif;
+  overflow:hidden;
+  color:#fff;
+}
+
+/* ── CANVAS ── */
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+/* ── GRID OVERLAY ── */
+.grid{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  background-image:
+    linear-gradient(rgba(0,247,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,247,255,0.03) 1px, transparent 1px);
+  background-size:50px 50px;
+  animation:gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse{
+  0%,100%{ opacity:0.5 }
+  50%{ opacity:1 }
+}
+
+/* ── AMBIENT ORBS ── */
+.orb{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(100px);
+  pointer-events:none;
+  z-index:0;
+  animation:orbFloat 15s ease-in-out infinite;
+}
+.o1{ width:500px;height:500px;background:rgba(0,247,255,0.12);top:-150px;left:-150px;animation-duration:18s; }
+.o2{ width:450px;height:450px;background:rgba(255,0,204,0.1);bottom:-120px;right:-120px;animation-duration:14s;animation-delay:-5s; }
+.o3{ width:350px;height:350px;background:rgba(123,47,255,0.1);top:50%;left:50%;transform:translate(-50%,-50%);animation-duration:20s;animation-delay:-8s; }
+@keyframes orbFloat{
+  0%,100%{ transform:translate(0,0) scale(1) }
+  33%{ transform:translate(40px,-30px) scale(1.1) }
+  66%{ transform:translate(-30px,40px) scale(0.95) }
+}
+
+/* ── CARD ── */
+.card{
+  width:440px;
+  position:relative;
+  z-index:10;
+  animation:cardFloat 7s ease-in-out infinite;
+}
+@keyframes cardFloat{
+  0%,100%{ transform:translateY(0) rotateX(0deg) }
+  50%{ transform:translateY(-16px) rotateX(1deg) }
+}
+
+/* Outer glow ring */
+.card-glow{
+  position:absolute;
+  inset:-2px;
+  border-radius:36px;
+  background:conic-gradient(
+    var(--c1) 0deg,
+    var(--c3) 90deg,
+    var(--c2) 180deg,
+    var(--c4) 270deg,
+    var(--c1) 360deg
+  );
+  animation:rotateBorder 4s linear infinite;
+  z-index:-1;
+  filter:blur(1px);
+}
+@keyframes rotateBorder{ to{ transform:rotate(360deg) } }
+
+.card-inner{
+  background:var(--card);
+  backdrop-filter:blur(40px);
+  -webkit-backdrop-filter:blur(40px);
+  border-radius:34px;
+  padding:36px 30px 28px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.06);
+}
+
+/* Inner shimmer */
+.card-inner::before{
+  content:"";
+  position:absolute;
+  top:-50%;left:-50%;
+  width:200%;height:200%;
+  background:conic-gradient(
+    transparent 0deg,
+    rgba(0,247,255,0.03) 60deg,
+    transparent 120deg
+  );
+  animation:innerSpin 8s linear infinite;
+}
+@keyframes innerSpin{ to{ transform:rotate(360deg) } }
+
+/* Top bar */
+.top-bar{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3px;
+  background:linear-gradient(90deg,var(--c3),var(--c1),var(--c2),var(--c4),var(--c3));
+  background-size:300%;
+  animation:barShift 3s linear infinite;
+  border-radius:34px 34px 0 0;
+}
+@keyframes barShift{ to{ background-position:300% } }
+
+/* ── AVATAR ── */
+.avatar-section{ position:relative; display:inline-block; margin-bottom:4px; }
+
+.avatar-outer{
+  position:absolute;
+  inset:-12px;
+  border-radius:50%;
+  background:conic-gradient(var(--c1),var(--c2),var(--c3),var(--c1));
+  animation:spin 3s linear infinite;
+}
+.avatar-outer::after{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border-radius:50%;
+  background:var(--bg);
+}
+
+.avatar-mid{
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  background:conic-gradient(transparent 0deg, var(--c1) 60deg, transparent 120deg);
+  animation:spin 2s linear infinite reverse;
+}
+
+@keyframes spin{ to{ transform:rotate(360deg) } }
+
+.profile-img{
+  width:130px;
+  height:130px;
+  border-radius:50%;
+  object-fit:cover;
+  position:relative;
+  z-index:2;
+  display:block;
+  transition:0.5s cubic-bezier(.34,1.56,.64,1);
+  filter:brightness(1.05) saturate(1.1);
+}
+.profile-img:hover{
+  transform:scale(1.15) rotate(-5deg);
+  filter:brightness(1.2) saturate(1.4) drop-shadow(0 0 20px var(--c1));
+}
+
+/* Hexagon badge */
+.badge{
+  position:absolute;
+  bottom:-4px;right:-4px;
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--c1),var(--c3));
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;
+  z-index:3;
+  animation:badgePulse 2s ease-in-out infinite;
+}
+@keyframes badgePulse{
+  0%,100%{ box-shadow:0 0 0 0 rgba(0,247,255,0.4) }
+  50%{ box-shadow:0 0 0 8px rgba(0,247,255,0) }
+}
+
+/* ── STATUS ── */
+.status{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background:rgba(0,247,255,0.08);
+  border:1px solid rgba(0,247,255,0.2);
+  border-radius:20px;
+  padding:5px 14px;
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--c1);
+  text-transform:uppercase;
+  margin:10px 0 8px;
+}
+.dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--c1);
+  box-shadow:0 0 10px var(--c1);
+  animation:dotPulse 1.4s ease-in-out infinite;
+}
+@keyframes dotPulse{
+  0%,100%{ transform:scale(1);opacity:1 }
+  50%{ transform:scale(0.6);opacity:0.4 }
+}
+
+/* ── NAME ── */
+h1{
+  font-family:'Orbitron',sans-serif;
+  font-size:28px;
+  font-weight:900;
+  letter-spacing:3px;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c1));
+  background-size:300%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:nameShift 4s linear infinite;
+  min-height:40px;
+  text-shadow:none;
+  position:relative;
+  z-index:1;
+}
+@keyframes nameShift{ to{ background-position:300% } }
+
+.cursor{
+  display:inline-block;
+  width:3px;height:28px;
+  background:var(--c1);
+  vertical-align:middle;
+  margin-left:3px;
+  border-radius:2px;
+  animation:blink 0.7s infinite;
+  box-shadow:0 0 8px var(--c1);
+}
+@keyframes blink{ 50%{ opacity:0 } }
+
+.bio{
+  font-size:12px;
+  letter-spacing:2px;
+  color:rgba(255,255,255,0.45);
+  text-transform:uppercase;
+  margin:6px 0 22px;
+}
+
+/* ── STATS ── */
+.stats{
+  display:flex;
+  gap:10px;
+  margin-bottom:22px;
+}
+.stat{
+  flex:1;
+  padding:14px 8px;
+  border-radius:18px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.07);
+  cursor:default;
+  transition:0.35s cubic-bezier(.34,1.56,.64,1);
+  position:relative;
+  overflow:hidden;
+}
+.stat::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,rgba(0,247,255,0.08),transparent);
+  opacity:0;
+  transition:0.3s;
+}
+.stat:hover::before{ opacity:1 }
+.stat:hover{
+  transform:translateY(-10px) scale(1.06);
+  border-color:rgba(0,247,255,0.35);
+  box-shadow:0 12px 40px rgba(0,247,255,0.2),0 0 0 1px rgba(0,247,255,0.15);
+}
+.stat-num{
+  font-family:'Orbitron',sans-serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--c1);
+  display:block;
+  text-shadow:0 0 20px rgba(0,247,255,0.5);
+}
+.stat-label{
+  font-size:9px;
+  color:rgba(255,255,255,0.35);
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  margin-top:3px;
+  display:block;
+}
+
+/* ── DIVIDER ── */
+.divider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0 0 20px;
+  color:rgba(255,255,255,0.15);
+  font-size:10px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+.divider::before,.divider::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);
+}
+
+/* ── BUTTONS ── */
+.btn{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:9px 0;
+  padding:16px 20px;
+  border-radius:18px;
+  text-decoration:none;
+  font-family:'Rajdhani',sans-serif;
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  transition:0.35s cubic-bezier(.34,1.56,.64,1);
+  position:relative;
+  overflow:hidden;
+  border:1px solid transparent;
+}
+.btn-left{ display:flex;align-items:center;gap:10px; }
+.btn-icon{ font-size:20px; }
+.btn-arrow{
+  font-size:16px;
+  opacity:0.5;
+  transition:0.3s;
+  transform:translateX(0);
+}
+.btn:hover .btn-arrow{
+  opacity:1;
+  transform:translateX(5px);
+}
+
+/* Shimmer sweep */
+.btn::after{
+  content:"";
+  position:absolute;
+  top:0;left:-100%;
+  width:50%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);
+  transform:skewX(-20deg);
+  transition:0.7s;
+}
+.btn:hover::after{ left:160%; }
+.btn:hover{ transform:translateY(-5px) scale(1.02); }
+
+/* ── INSTAGRAM ── */
+.instagram{
+  background:linear-gradient(135deg,#3a0068 0%,#833ab4 25%,#c13584 50%,#fd1d1d 75%,#fcb045 100%);
+  background-size:200% 200%;
+  color:#fff;
+  box-shadow:0 4px 25px rgba(193,53,132,0.4),inset 0 1px 0 rgba(255,255,255,0.15);
+  border-color:rgba(255,255,255,0.1);
+  animation:igShift 5s ease infinite;
+}
+@keyframes igShift{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.instagram:hover{
+  box-shadow:0 12px 50px rgba(193,53,132,0.7),0 0 0 1px rgba(255,100,100,0.3),inset 0 1px 0 rgba(255,255,255,0.2);
+  transform:translateY(-6px) scale(1.03);
+}
+.instagram .btn-icon{
+  background:rgba(255,255,255,0.15);
+  border-radius:10px;
+  padding:4px 6px;
+  backdrop-filter:blur(4px);
+}
+.instagram .btn-label-sub{
+  font-size:9px;
+  opacity:0.65;
+  letter-spacing:1px;
+  display:block;
+  margin-top:1px;
+  font-weight:400;
+}
+
+/* ── SNAPCHAT ── */
+.snapchat{
+  background:linear-gradient(135deg,#ffe000,#ffd000,#ffb700);
+  background-size:200% 200%;
+  color:#1a0f00;
+  box-shadow:0 4px 25px rgba(255,210,0,0.4),inset 0 1px 0 rgba(255,255,255,0.5);
+  border-color:rgba(255,255,255,0.3);
+  animation:scShift 5s ease infinite;
+}
+@keyframes scShift{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.snapchat:hover{
+  box-shadow:0 12px 50px rgba(255,210,0,0.65),0 0 0 1px rgba(255,220,0,0.5),inset 0 1px 0 rgba(255,255,255,0.6);
+  transform:translateY(-6px) scale(1.03);
+}
+.snapchat .btn-icon{
+  background:rgba(0,0,0,0.1);
+  border-radius:10px;
+  padding:4px 6px;
+}
+.snapchat .btn-label-sub{
+  font-size:9px;
+  opacity:0.55;
+  letter-spacing:1px;
+  display:block;
+  margin-top:1px;
+  font-weight:400;
+  color:#3a2800;
+}
+
+/* ── TIKTOK ── */
+.tiktok{
+  background:linear-gradient(135deg,#0a0a0a 0%,#111 50%,#1a0a1a 100%);
+  color:#fff;
+  border-color:rgba(255,255,255,0.08);
+  box-shadow:0 4px 25px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.05);
+  position:relative;
+}
+/* TikTok dual-color glow border */
+.tiktok::before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#00f2ea,transparent 40%,transparent 60%,#ff0050);
+  z-index:-1;
+  opacity:0.5;
+  transition:0.3s;
+}
+.tiktok:hover::before{ opacity:1; }
+.tiktok:hover{
+  box-shadow:0 12px 50px rgba(0,242,234,0.3),0 12px 50px rgba(255,0,80,0.2);
+  transform:translateY(-6px) scale(1.03);
+  border-color:transparent;
+}
+.tiktok .btn-icon{
+  background:rgba(255,255,255,0.07);
+  border-radius:10px;
+  padding:4px 6px;
+}
+.tiktok .btn-label-sub{
+  font-size:9px;
+  opacity:0.45;
+  letter-spacing:1px;
+  display:block;
+  margin-top:1px;
+  font-weight:400;
+}
+/* TikTok note colors */
+.tiktok .note1{ color:#00f2ea; font-size:11px; }
+.tiktok .note2{ color:#ff0050; font-size:11px; }
+
+/* ── FOOTER ── */
+.footer{
+  margin-top:22px;
+  padding-top:18px;
+  border-top:1px solid rgba(255,255,255,0.05);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.footer-stats{
+  display:flex;
+  gap:20px;
+}
+.fstat{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+}
+.fstat-icon{ font-size:16px; }
+.fstat-num{
+  font-family:'Orbitron',sans-serif;
+  font-size:13px;
+  font-weight:700;
+  color:var(--c1);
+  transition:0.3s;
+}
+.fstat-label{
+  font-size:9px;
+  color:rgba(255,255,255,0.3);
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+
+.like-btn{
+  padding:12px 26px;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--c2),var(--c3));
+  color:#fff;
+  font-family:'Orbitron',sans-serif;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  transition:0.35s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 4px 25px rgba(255,0,204,0.35);
+  position:relative;
+  overflow:hidden;
+}
+.like-btn::after{
+  content:"";
+  position:absolute;
+  top:50%;left:50%;
+  width:0;height:0;
+  background:rgba(255,255,255,0.2);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  transition:0.5s;
+}
+.like-btn:active::after{
+  width:200px;height:200px;
+  opacity:0;
+}
+.like-btn:hover{
+  transform:translateY(-4px) scale(1.06);
+  box-shadow:0 10px 40px rgba(255,0,204,0.55);
+}
+
+/* ── CORNER DECORATIONS ── */
+.corner{
+  position:absolute;
+  width:20px;height:20px;
+  border-color:var(--c1);
+  border-style:solid;
+  opacity:0.4;
+}
+.corner-tl{ top:12px;left:12px;border-width:2px 0 0 2px;border-radius:4px 0 0 0; }
+.corner-tr{ top:12px;right:12px;border-width:2px 2px 0 0;border-radius:0 4px 0 0; }
+.corner-bl{ bottom:12px;left:12px;border-width:0 0 2px 2px;border-radius:0 0 0 4px; }
+.corner-br{ bottom:12px;right:12px;border-width:0 2px 2px 0;border-radius:0 0 4px 0; }
+
+/* ── FLOATING PARTICLES (CSS) ── */
+.sparkle{
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+  animation:sparkleFly linear infinite;
+}
+@keyframes sparkleFly{
+  0%{ transform:translateY(0) scale(1);opacity:0.8 }
+  100%{ transform:translateY(-120px) scale(0);opacity:0 }
+}
+</style>
+</head>
+<body>
+
+<div class="grid"></div>
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="orb o3"></div>
+<canvas id="c"></canvas>
+
+<div class="card">
+  <div class="card-glow"></div>
+  <div class="card-inner">
+
+    <div class="top-bar"></div>
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
+    <!-- Avatar -->
+    <div class="avatar-section">
+      <div class="avatar-outer"></div>
+      <div class="avatar-mid"></div>
+      <img class="profile-img" src="https://i.ibb.co/9kGpcg4J/IMG-2624.jpg" alt="Hemn Ali">
+      <div class="badge">⚡</div>
+    </div>
+
+    <!-- Status -->
+    <div class="status"><div class="dot"></div> Online Now</div>
+
+    <!-- Name -->
+    <h1 id="name"><span class="cursor"></span></h1>
+    <div class="bio">Dreamer &bull; Creator &bull; Cyber Developer 🚀</div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-num">125+</span>
+        <span class="stat-label">Posts</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">5K</span>
+        <span class="stat-label">Followers</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">20</span>
+        <span class="stat-label">Following</span>
+      </div>
+    </div>
+
+    <div class="divider">Connect</div>
+
+    <!-- Buttons -->
+    <a href="#" class="btn instagram">
+      <span class="btn-left">
+        <span class="btn-icon">📸</span>
+        <span>
+          Instagram
+          <span class="btn-label-sub">@hemn.ali</span>
+        </span>
+      </span>
+      <span class="btn-arrow">›</span>
+    </a>
+    <a href="#" class="btn snapchat">
+      <span class="btn-left">
+        <span class="btn-icon">👻</span>
+        <span>
+          Snapchat
+          <span class="btn-label-sub">Add me on snap</span>
+        </span>
+      </span>
+      <span class="btn-arrow">›</span>
+    </a>
+    <a href="#" class="btn tiktok">
+      <span class="btn-left">
+        <span class="btn-icon">🎵</span>
+        <span>
+          TikTok
+          <span class="btn-label-sub">Watch my videos</span>
+        </span>
+      </span>
+      <span style="display:flex;align-items:center;gap:4px;">
+        <span class="note1">♪</span>
+        <span class="note2">♪</span>
+        <span class="btn-arrow">›</span>
+      </span>
+    </a>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="footer-stats">
+        <div class="fstat">
+          <span class="fstat-icon">❤️</span>
+          <span class="fstat-num" id="like">0</span>
+          <span class="fstat-label">Likes</span>
+        </div>
+        <div class="fstat">
+          <span class="fstat-icon">👀</span>
+          <span class="fstat-num" id="views">0</span>
+          <span class="fstat-label">Views</span>
+        </div>
+      </div>
+      <button class="like-btn" onclick="doLike()">❤️ Like</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── Typing ── */
+const NAME = "HeMa Qzhlul";
+let ti = 0;
+const nameEl = document.getElementById("name");
+(function type(){
+  nameEl.innerHTML = NAME.slice(0,ti) + '<span class="cursor"></span>';
+  if(ti++ < NAME.length) setTimeout(type, 130);
+})();
+
+/* ── Views ── */
+let vc = +localStorage.getItem("views") || 0;
+localStorage.setItem("views", ++vc);
+document.getElementById("views").textContent = vc;
+
+/* ── Likes ── */
+let lc = +localStorage.getItem("like") || 0;
+document.getElementById("like").textContent = lc;
+
+function doLike(){
+  lc++;
+  localStorage.setItem("like", lc);
+  const el = document.getElementById("like");
+  el.textContent = lc;
+  el.animate([
+    {transform:"scale(1)",color:"#00f7ff"},
+    {transform:"scale(2)",color:"#ff00cc"},
+    {transform:"scale(1)",color:"#00f7ff"}
+  ],{duration:400,easing:"cubic-bezier(.34,1.56,.64,1)"});
+  spawnHearts();
+}
+
+function spawnHearts(){
+  const card = document.querySelector(".card-inner");
+  for(let i=0;i<6;i++){
+    const s = document.createElement("div");
+    s.className = "sparkle";
+    s.textContent = ["❤️","💜","💙","✨"][Math.floor(Math.random()*4)];
+    s.style.cssText = `
+      left:${20+Math.random()*60}%;
+      bottom:60px;
+      font-size:${12+Math.random()*14}px;
+      animation-duration:${0.8+Math.random()*0.8}s;
+      animation-delay:${Math.random()*0.3}s;
+    `;
+    card.appendChild(s);
+    setTimeout(()=>s.remove(), 1600);
+  }
+}
+
+/* ── Canvas particles ── */
+const cv = document.getElementById("c");
+const cx = cv.getContext("2d");
+let W, H;
+
+function resize(){
+  W = cv.width = innerWidth;
+  H = cv.height = innerHeight;
+}
+resize();
+addEventListener("resize", resize);
+
+const COLS = ["0,247,255","255,0,204","123,47,255","255,107,0"];
+const pts = Array.from({length:120},()=>({
+  x:Math.random()*innerWidth,
+  y:Math.random()*innerHeight,
+  r:Math.random()*1.6+0.3,
+  vx:(Math.random()-.5)*.6,
+  vy:(Math.random()-.5)*.6,
+  c:COLS[Math.floor(Math.random()*COLS.length)],
+  pulse:Math.random()*Math.PI*2
+}));
+
+let frame=0;
+(function draw(){
+  cx.clearRect(0,0,W,H);
+  frame++;
+
+  // connections
+  for(let i=0;i<pts.length;i++){
+    for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<130){
+        cx.beginPath();
+        cx.strokeStyle=`rgba(0,247,255,${0.15*(1-d/130)})`;
+        cx.lineWidth=0.6;
+        cx.moveTo(pts[i].x,pts[i].y);
+        cx.lineTo(pts[j].x,pts[j].y);
+        cx.stroke();
+      }
+    }
+  }
+
+  // dots
+  pts.forEach(p=>{
+    p.pulse+=0.04;
+    const glow = p.r*(2+Math.sin(p.pulse)*1);
+    const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,glow*4);
+    g.addColorStop(0,`rgba(${p.c},0.9)`);
+    g.addColorStop(1,`rgba(${p.c},0)`);
+    cx.beginPath();
+    cx.arc(p.x,p.y,glow*4,0,Math.PI*2);
+    cx.fillStyle=g;
+    cx.fill();
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>W) p.vx*=-1;
+    if(p.y<0||p.y>H) p.vy*=-1;
+  });
+
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
